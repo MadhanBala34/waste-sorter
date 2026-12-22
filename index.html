@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where does it go?</title>
+<meta name="claude:search" content="A household waste sorting guide. Type any item to see which bin it belongs in, or browse items by bin: recycling, compost, glass, landfill, hazardous, and e-waste. Includes short prep tips.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #F5F3EE;
+  --ink: #1E2A24;
+  --muted: #5C6B63;
+  --line: #D9D6CC;
+  --surface: #FFFFFF;
+  --focus: #1E2A24;
+  --recycling: #2563A8;
+  --compost: #3E7D3A;
+  --glass: #0F7C7A;
+  --landfill: #5E6266;
+  --hazardous: #B3261E;
+  --ewaste: #7A3FA0;
+  --serif: "Newsreader", Georgia, serif;
+  --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #151A17;
+    --ink: #E8EDE9;
+    --muted: #A3B0A8;
+    --line: #333D37;
+    --surface: #1F2622;
+    --focus: #E8EDE9;
+    --recycling: #7FB0E8;
+    --compost: #8ACB82;
+    --glass: #6FD0CC;
+    --landfill: #A7ADB2;
+    --hazardous: #F08A82;
+    --ewaste: #C49BE6;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #151A17;
+  --ink: #E8EDE9;
+  --muted: #A3B0A8;
+  --line: #333D37;
+  --surface: #1F2622;
+  --focus: #E8EDE9;
+  --recycling: #7FB0E8;
+  --compost: #8ACB82;
+  --glass: #6FD0CC;
+  --landfill: #A7ADB2;
+  --hazardous: #F08A82;
+  --ewaste: #C49BE6;
+}
+* { box-sizing: border-box; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.55;
+}
+main { max-width: 680px; margin: 0 auto; padding: 48px 20px 80px; }
+h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(2.2rem, 6vw, 3.2rem);
+  line-height: 1.05;
+  margin: 0 0 12px;
+  letter-spacing: -0.01em;
+}
+.lede { color: var(--muted); margin: 0 0 28px; max-width: 46ch; }
+label.search { display: block; font-weight: 700; margin-bottom: 8px; }
+input[type="search"] {
+  width: 100%;
+  font: inherit;
+  font-size: 1.15rem;
+  padding: 16px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+}
+input[type="search"]:focus-visible, button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.answer {
+  margin-top: 20px;
+  border-left: 8px solid var(--line);
+  background: var(--surface);
+  padding: 20px 22px;
+  min-height: 120px;
+}
+.answer h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.6rem;
+  margin: 0 0 4px;
+}
+.bin-name { font-weight: 700; font-size: 1.05rem; }
+.tip { margin: 10px 0 0; color: var(--muted); }
+.none { color: var(--muted); margin: 0; }
+.suggest { margin-top: 10px; font-size: 0.95rem; color: var(--muted); }
+section.browse { margin-top: 56px; }
+section.browse h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.5rem;
+  margin: 0 0 16px;
+}
+.bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.bin-btn {
+  font: inherit;
+  text-align: left;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--c);
+  border-radius: 4px;
+  padding: 14px 16px;
+  cursor: pointer;
+}
+.bin-btn[aria-pressed="true"] { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+.bin-btn strong { display: block; color: var(--c); }
+.bin-btn span { font-size: 0.9rem; color: var(--muted); }
+.items {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  columns: 2 180px;
+  column-gap: 24px;
+}
+.items li { break-inside: avoid; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.items button {
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.empty-note { color: var(--muted); }
+footer { margin-top: 56px; font-size: 0.9rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .answer { transition: border-color 0.2s ease; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Where does it go?</h1>
+  <p class="lede">Type an item to find its bin. Check the prep tip before you toss it.</p>
+
+  <label class="search" for="q">Search an item</label>
+  <input type="search" id="q" placeholder="e.g. yogurt cup, pizza box, batteries" autocomplete="off">
+
+  <div class="answer" id="answer" aria-live="polite">
+    <p class="none">Start typing above, or pick a bin below.</p>
+  </div>
+
+  <section class="browse" aria-labelledby="browse-h">
+    <h2 id="browse-h">Browse by bin</h2>
+    <div class="bins" id="bins"></div>
+    <ul class="items" id="items"></ul>
+  </section>
+
+  <footer>Rules vary by city. When unsure, check your local waste authority and put it in landfill.</footer>
+</main>
+
+<script>
+const BINS = {
+  recycling: { label: "Recycling", color: "var(--recycling)", desc: "Clean, dry paper, card, plastic bottles, cans, and cartons." },
+  compost:   { label: "Compost / food waste", color: "var(--compost)", desc: "Food scraps, garden waste, and certified compostable items." },
+  glass:     { label: "Glass", color: "var(--glass)", desc: "Bottles and jars, separated where your area asks for it." },
+  landfill:  { label: "Landfill / general waste", color: "var(--landfill)", desc: "Anything that cannot be recycled, composted, or taken elsewhere." },
+  hazardous: { label: "Hazardous / special", color: "var(--hazardous)", desc: "Chemicals, paint, batteries, and medicines. Take to a drop-off point." },
+  ewaste:    { label: "E-waste", color: "var(--ewaste)", desc: "Anything with a plug, battery, or circuit board. Use a take-back scheme." }
+};
+
+// [item, bin, tip, aliases]
+const ITEMS = [
+  ["Aluminium can", "recycling", "Rinse it. Crushing is fine.", "soda can, beer can, tin can"],
+  ["Plastic bottle", "recycling", "Empty and rinse. Replace the cap.", "water bottle, pop bottle"],
+  ["Cardboard box", "recycling", "Flatten it. Remove tape where you can.", "carton box, shipping box"],
+  ["Newspaper", "recycling", "Keep it dry.", "magazine, paper"],
+  ["Paper", "recycling", "Office paper and envelopes are fine. Remove plastic windows.", "envelope, printer paper, letter"],
+  ["Milk carton", "recycling", "Rinse and flatten.", "tetra pak, juice carton, carton"],
+  ["Pizza box", "compost", "Only the clean parts. Greasy sections go in compost or landfill.", "takeaway box, cardboard pizza"],
+  ["Tin foil", "recycling", "Scrunch it into a ball, clean if possible.", "aluminium foil, foil"],
+  ["Glass bottle", "glass", "Rinse. Lids can often go in recycling.", "wine bottle, jar, beer bottle"],
+  ["Glass jar", "glass", "Rinse. Remove the lid.", "pickle jar, jam jar, sauce jar"],
+  ["Food scraps", "compost", "Vegetable peels, leftovers, coffee grounds, eggshells.", "vegetable peel, leftovers, coffee grounds, eggshells, fruit"],
+  ["Tea bag", "compost", "Check if it has a plastic seal. Remove the staple.", "teabag"],
+  ["Garden waste", "compost", "Leaves, grass clippings, small prunings.", "leaves, grass, clippings, plants"],
+  ["Yogurt cup", "recycling", "Rinse. Check your local rules for film lids.", "yoghurt pot, yogurt pot, yoghurt cup"],
+  ["Plastic bag", "landfill", "Most councils will not recycle these. Use store take-back bins if available.", "carrier bag, shopping bag, bread bag"],
+  ["Styrofoam", "landfill", "Usually not recyclable in curbside bins.", "polystyrene, foam container, foam cup"],
+  ["Chip packet", "landfill", "Foil-lined wrappers are not recyclable curbside.", "crisp packet, snack bag, wrapper"],
+  ["Nappies", "landfill", "Wrap and put in general waste.", "diaper, diapers, nappy"],
+  ["Ceramics", "landfill", "Plates and mugs are not glass. Keep them out of the glass bin.", "plate, mug, cup, pottery"],
+  ["Mirror", "landfill", "Mirror glass is not recyclable with bottles.", "glass mirror"],
+  ["Batteries (AA, AAA)", "hazardous", "Tape the ends. Use a battery drop-off point.", "battery, aa battery, aaa battery, lithium battery"],
+  ["Paint", "hazardous", "Take to a hazardous waste site. Never pour it down the drain.", "paint tin, wood stain, varnish"],
+  ["Medicine", "hazardous", "Return to a pharmacy take-back scheme.", "pills, tablets, drugs, prescription"],
+  ["Motor oil", "hazardous", "Take to a recycling centre. Keep it sealed.", "oil, engine oil, cooking oil"],
+  ["Aerosol can", "hazardous", "Empty, then check your local rules. Some areas take them with metal.", "spray can, deodorant, hairspray"],
+  ["Fluorescent tube", "hazardous", "Contains mercury. Take to a drop-off point.", "light tube, neon, cfl bulb"],
+  ["Phone", "ewaste", "Wipe the data first. Use a take-back or trade-in scheme.", "smartphone, mobile, iphone, android"],
+  ["Laptop", "ewaste", "Remove the battery if you can. Wipe the drive.", "notebook, computer, pc"],
+  ["Charger cable", "ewaste", "Take to an e-waste drop-off point.", "charger, usb cable, power cord, cable"],
+  ["Small appliance", "ewaste", "Toaster, kettle, hairdryer. Take to a recycling centre.", "toaster, kettle, hairdryer, blender, microwave"],
+  ["Lightbulb (LED)", "ewaste", "LEDs contain electronics. Take to a drop-off point.", "led bulb, bulb"],
+  ["Old TV or monitor", "ewaste", "Large electronics. Use a collection service or recycling centre.", "television, screen, monitor"],
+  ["Printer cartridge", "ewaste", "Many retailers accept used cartridges for recycling.", "ink cartridge, toner"]
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function renderAnswer(item) {
+  const bin = BINS[item[1]];
+  $("answer").style.borderLeftColor = bin.color;
+  $("answer").innerHTML =
+    `<h2>${esc(item[0])}</h2>
+     <p class="bin-name" style="color:${bin.color}">Put it in: ${esc(bin.label)}</p>
+     <p class="tip">${esc(item[2])}</p>`;
+}
+
+function search(q) {
+  q = q.trim().toLowerCase();
+  if (!q) {
+    $("answer").style.borderLeftColor = "var(--line)";
+    $("answer").innerHTML = `<p class="none">Start typing above, or pick a bin below.</p>`;
+    return;
+  }
+  const scored = ITEMS.map(it => {
+    const names = [it[0], ...it[3].split(",").map(s => s.trim())].map(s => s.toLowerCase());
+    let score = 0;
+    for (const n of names) {
+      if (n === q) score = Math.max(score, 3);
+      else if (n.startsWith(q) || q.startsWith(n)) score = Math.max(score, 2);
+      else if (n.includes(q)) score = Math.max(score, 1);
+    }
+    return { it, score };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+  if (scored.length) {
+    renderAnswer(scored[0].it);
+    if (scored.length > 1) {
+      const more = scored.slice(1, 4).map(x => esc(x.it[0])).join(", ");
+      $("answer").insertAdjacentHTML("beforeend", `<p class="suggest">Also matches: ${more}</p>`);
+    }
+  } else {
+    $("answer").style.borderLeftColor = "var(--line)";
+    $("answer").innerHTML =
+      `<p class="none">No match for "${esc(q)}". Try a simpler word, like "bottle" or "box". If it is still unclear, put it in general waste and check your local rules.</p>`;
+  }
+}
+
+let activeBin = null;
+function renderBins() {
+  $("bins").innerHTML = Object.entries(BINS).map(([key, b]) => {
+    const count = ITEMS.filter(i => i[1] === key).length;
+    const pressed = activeBin === key;
+    return `<button class="bin-btn" style="--c:${b.color}" data-bin="${key}" aria-pressed="${pressed}">
+      <strong>${esc(b.label)}</strong><span>${count} items. ${esc(b.desc)}</span></button>`;
+  }).join("");
+}
+function renderItems() {
+  if (!activeBin) { $("items").innerHTML = ""; return; }
+  $("items").innerHTML = ITEMS.filter(i => i[1] === activeBin)
+    .map(i => `<li><button data-item="${esc(i[0])}">${esc(i[0])}</button></li>`).join("");
+}
+
+$("q").addEventListener("input", e => search(e.target.value));
+$("bins").addEventListener("click", e => {
+  const btn = e.target.closest("[data-bin]");
+  if (!btn) return;
+  activeBin = activeBin === btn.dataset.bin ? null : btn.dataset.bin;
+  renderBins(); renderItems();
+});
+$("items").addEventListener("click", e => {
+  const btn = e.target.closest("[data-item]");
+  if (!btn) return;
+  const item = ITEMS.find(i => i[0] === btn.dataset.item);
+  if (item) { $("q").value = item[0]; renderAnswer(item); window.scrollTo({ top: 0, behavior: "smooth" }); }
+});
+
+renderBins();
+</script>
+</body>
+</html>
